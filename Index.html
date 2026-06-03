@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Great Emu War | History Interactive</title>
+    <style>
+        /* CSS: The Design and Styling */
+        :root {
+            --primary-color: #2b3a42;
+            --accent-color: #c0392b;
+            --bg-color: #eae7dc;
+            --text-color: #333;
+            --terminal-bg: #1e1e1e;
+            --terminal-text: #4af626;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            overflow-x: hidden; /* Prevents scrollbars when emus run off screen */
+        }
+
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 1.5rem 0;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        header h1 { margin: 0; font-size: 2.2rem; }
+        header p { margin: 5px 0 0 0; font-style: italic; color: #bdc3c7; }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Utility class to hide sections */
+        .hidden { display: none !important; }
+
+        /* --- HOME PAGE STYLES --- */
+        .intro-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            align-items: center;
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            margin-bottom: 2rem;
+        }
+
+        .intro-text h2 { color: var(--primary-color); margin-top: 0; }
+        
+        .intro-image img {
+            width: 100%;
+            border-radius: 8px;
+            border: 3px solid var(--primary-color);
+        }
+
+        .action-btn {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            font-size: 1.1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: 0.3s;
+            font-weight: bold;
+            display: block;
+            width: 100%;
+            margin-top: 1rem;
+        }
+
+        .action-btn:hover { background-color: #a5281b; }
+        
+        .nav-btn {
+            background-color: var(--primary-color);
+            margin-bottom: 1rem;
+            width: auto;
+        }
+
+        /* --- WAR ROOM STYLES --- */
+        #war-room-page {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            border-top: 5px solid var(--accent-color);
+        }
+
+        .battle-controls {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .tactic-btn {
+            flex: 1;
+            min-width: 200px;
+            background-color: #34495e;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        .tactic-btn:hover { background-color: #2c3e50; }
+        .tactic-btn:disabled { background-color: #95a5a6; cursor: not-allowed; }
+
+        /* Terminal Style Log */
+        .battle-log {
+            background-color: var(--terminal-bg);
+            color: var(--terminal-text);
+            font-family: 'Courier New', Courier, monospace;
+            padding: 1.5rem;
+            border-radius: 5px;
+            height: 250px;
+            overflow-y: auto;
+            border: 2px solid #000;
+        }
+
+        .log-entry { margin-bottom: 10px; border-bottom: 1px dashed #333; padding-bottom: 5px; }
+        .log-entry.error { color: #ff5555; }
+        .log-entry.success { color: #55ffff; }
+
+        /* --- ANIMATION STYLES --- */
+        
+        /* The victory overlay screen */
+        #victory-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            color: #e74c3c;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0; /* Starts invisible */
+            transition: opacity 1s ease-in-out;
+        }
+
+        #victory-screen.fade-in {
+            opacity: 1; /* Fades in when class is added */
+        }
+
+        #victory-screen h1 {
+            font-size: 4rem;
+            text-transform: uppercase;
+            text-align: center;
+            animation: pulse 1.5s infinite;
+        }
+
+        /* Makes the text throb like a heartbeat */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        /* The running emu class */
+        .emu-runner {
+            position: fixed;
+            font-size: 4rem;
+            z-index: 1001;
+            left: -10%; /* Starts off the left side of the screen */
+            animation: runAcross linear forwards; /* Speed defined in JS */
+        }
+
+        /* Moves the emu from left to right */
+        @keyframes runAcross {
+            0% { left: -10%; transform: scaleX(-1); } /* scaleX(-1) flips the emoji so it faces right */
+            100% { left: 110%; transform: scaleX(-1); }
+        }
+
+        @media (max-width: 768px) {
+            .intro-grid { grid-template-columns: 1fr; }
+            #victory-screen h1 { font-size: 2.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>The Great Emu War</h1>
+        <p>Western Australia, 1932</p>
+    </header>
+
+    <!-- VICTORY SCREEN OVERLAY (Hidden initially) -->
+    <div id="victory-screen" class="hidden">
+        <h1>VICTORY FOR THE EMUS</h1>
+        <p style="color: white; font-size: 1.2rem;">The Australian Military has withdrawn in defeat.</p>
+        <button id="restart-btn" class="action-btn" style="width: auto; margin-top: 2rem;">Read Briefing Again</button>
+    </div>
+
+    <div class="container">
+        <!-- PAGE 1: THE HOME / CONTEXT PAGE -->
+        <div id="home-page">
+            <div class="intro-grid">
+                <div class="intro-text">
+                    <h2>The Crisis</h2>
+                    <p>It is late 1932. Following the Great Depression, the Australian government encouraged veterans to take up farming in Western Australia. But there is a massive problem.</p>
+                    <p>A staggering <strong>20,000 emus</strong> are migrating inland, destroying the precious wheat crops, breaking fences, and ruining the farmers' livelihoods.</p>
+                    <p>Desperate, the farmers have called upon the Minister of Defence, Sir George Pearce. He has deployed Major G.P.W. Meredith of the Royal Australian Artillery, armed with two Lewis machine guns and 10,000 rounds of ammunition.</p>
+                    <button id="enter-war-room-btn" class="action-btn">Enter the War Room</button>
+                </div>
+                <div class="intro-image">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/9/9d/Emu_1_-_Tidbinbilla.jpg" alt="A large Emu" title="The Enemy">
+                </div>
+            </div>
+        </div>
+
+        <!-- PAGE 2: THE INTERACTIVE WAR ROOM (Initially Hidden) -->
+        <div id="war-room-page" class="hidden">
+            <button id="back-home-btn" class="action-btn nav-btn">← Back to Briefing</button>
+            
+            <h2>Command Center: Campion, WA</h2>
+            <p>You are Major Meredith. The emus are highly organized, incredibly fast, and have seemingly developed guerrilla tactics. Choose your strategy carefully to repel the flock.</p>
+
+            <div class="battle-controls">
+                <button class="tactic-btn" id="btn-ambush" onclick="executeTactic('ambush')">Set Ambush at the Dam</button>
+                <button class="tactic-btn" id="btn-truck" onclick="executeTactic('truck')">Mount Gun on a Truck</button>
+                <button class="tactic-btn" id="btn-frontal" onclick="executeTactic('frontal')">Direct Frontal Assault</button>
+            </div>
+
+            <div class="battle-log" id="log-display">
+                <div class="log-entry">> SYSTEM BOOT...</div>
+                <div class="log-entry">> AWAITING ORDERS, MAJOR MEREDITH.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript: The Behavior and Interactivity -->
+    <script>
+        // --- 1. NAVIGATION ---
+        const homePage = document.getElementById('home-page');
+        const warRoomPage = document.getElementById('war-room-page');
+        const victoryScreen = document.getElementById('victory-screen');
+        
+        document.getElementById('enter-war-room-btn').addEventListener('click', () => {
+            homePage.classList.add('hidden');
+            warRoomPage.classList.remove('hidden');
+        });
+
+        document.getElementById('back-home-btn').addEventListener('click', () => {
+            warRoomPage.classList.add('hidden');
+            homePage.classList.remove('hidden');
+        });
+
+        document.getElementById('restart-btn').addEventListener('click', () => {
+            // Reloads the page to reset the simulator
+            location.reload(); 
+        });
+
+        // --- 2. BATTLE SIMULATOR LOGIC ---
+        let attempts = 0;
+        const maxAttempts = 3;
+        const logDisplay = document.getElementById('log-display');
+
+        function addLogEntry(text, type = 'normal') {
+            const entry = document.createElement('div');
+            entry.className = `log-entry ${type}`;
+            entry.innerText = `> ${text}`;
+            logDisplay.appendChild(entry);
+            logDisplay.scrollTop = logDisplay.scrollHeight;
+        }
+
+        function executeTactic(tactic) {
+            attempts++;
+            document.getElementById(`btn-${tactic}`).disabled = true;
+
+            if (tactic === 'ambush') {
+                addLogEntry("Setting ambush at the local dam. 1,000 emus approaching...", 'success');
+                setTimeout(() => {
+                    addLogEntry("CRITICAL FAILURE: The machine gun jammed after only 12 rounds! The emus scattered.", 'error');
+                }, 1000);
+            } 
+            else if (tactic === 'truck') {
+                addLogEntry("Mounting Lewis gun to a truck for mobile pursuit...", 'success');
+                setTimeout(() => {
+                    addLogEntry("FAILURE: The truck is too bumpy to aim, and the emus run faster than the vehicle can drive!", 'error');
+                }, 1000);
+            } 
+            else if (tactic === 'frontal') {
+                addLogEntry("Approaching flock for direct assault...", 'success');
+                setTimeout(() => {
+                    addLogEntry("FAILURE: Emus broke into small units of 5-10 birds. Unprofitable to fire upon.", 'error');
+                }, 1000);
+            }
+
+            // Check if the war is over
+            if (attempts >= maxAttempts) {
+                setTimeout(() => {
+                    endWar();
+                }, 2000);
+            }
+        }
+
+        function endWar() {
+            addLogEntry("==================================", 'error');
+            addLogEntry("COMMAND RECALL ISSUED BY PARLIAMENT", 'error');
+            addLogEntry("Ammunition expended: 9,860 rounds.", 'normal');
+            addLogEntry("Emus stopped: ~986.", 'normal');
+            addLogEntry("Result: THE EMUS HAVE WON THE WAR.", 'error');
+            addLogEntry("==================================", 'error');
+            
+            document.querySelectorAll('.tactic-btn').forEach(btn => btn.disabled = true);
+
+            // Trigger the animation 1.5 seconds after the final log prints
+            setTimeout(() => {
+                triggerEmuVictory();
+            }, 1500);
+        }
+
+        // --- 3. ANIMATION LOGIC ---
+        function triggerEmuVictory() {
+            // 1. Show the victory overlay screen
+            victoryScreen.classList.remove('hidden');
+            
+            // Tiny delay ensures the browser registers the removal of 'hidden' before fading in
+            setTimeout(() => {
+                victoryScreen.classList.add('fade-in');
+            }, 50);
+
+            // 2. Generate a stampede of 15 emus
+            for (let i = 0; i < 15; i++) {
+                setTimeout(() => {
+                    const emu = document.createElement('div');
+                    emu.innerText = '🦤💨'; // Using the dodo/bird emoji and a dash 
+                    emu.className = 'emu-runner';
+                    
+                    // Randomize where they appear vertically (between 10% and 90% down the screen)
+                    emu.style.top = Math.floor(Math.random() * 80) + 10 + '%'; 
+                    
+                    // Randomize how fast they run (between 2 and 4 seconds to cross the screen)
+                    emu.style.animationDuration = (Math.random() * 2 + 2) + 's'; 
+                    
+                    // Add the emu to the webpage
+                    document.body.appendChild(emu);
+                }, i * 300); // Stagger them so they don't all appear at the exact same millisecond
+            }
+        }
+    </script>
+</body>
+</html>
